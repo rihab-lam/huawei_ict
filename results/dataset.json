@@ -1,0 +1,17 @@
+{
+  "train": {
+    "places": 20,
+    "fires": 3144,
+    "rows": 94609
+  },
+  "val": {
+    "places": 4,
+    "fires": 633,
+    "rows": 18057
+  },
+  "test": {
+    "places": 6,
+    "fires": 594,
+    "rows": 18708
+  }
+}

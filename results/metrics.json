@@ -1,0 +1,153 @@
+{
+  "test_places": 6,
+  "test_rows_open_routes": 17294,
+  "routes_really_cut": 4701,
+  "error_min": {
+    "EmberWay": 20.1,
+    "relief + wind formula": 20.5,
+    "distance only": 29.0
+  },
+  "real_time_later_than_early_answer_pct": 94.8,
+  "cut_within_60_min": {
+    "cases": 1485,
+    "warned_pct": 97.6,
+    "warnings_correct_pct": 65.0
+  },
+  "validation": {
+    "early": {
+      "first_zone_correct_pct": {
+        "EmberWay": 80.3,
+        "closest fire": 70.2,
+        "longest evacuation": 18.6
+      },
+      "first_zone_cases": 665,
+      "road_open_long_enough_pct": {
+        "EmberWay": 99.6,
+        "shortest open road": 86.8
+      },
+      "road_cases": 506
+    },
+    "middle": {
+      "first_zone_correct_pct": {
+        "EmberWay": 73.1,
+        "closest fire": 70.2,
+        "longest evacuation": 18.6
+      },
+      "first_zone_cases": 665,
+      "road_open_long_enough_pct": {
+        "EmberWay": 99.8,
+        "shortest open road": 86.8
+      },
+      "road_cases": 506
+    }
+  },
+  "answer_used_for_decisions": "early",
+  "decisions": {
+    "first_zone_correct_pct": {
+      "EmberWay": 87.8,
+      "relief + wind formula": 68.5,
+      "closest fire": 53.0,
+      "longest evacuation": 29.7
+    },
+    "first_zone_cases": 674,
+    "road_open_long_enough_pct": {
+      "EmberWay": 99.7,
+      "relief + wind formula": 99.5,
+      "shortest open road": 80.5
+    },
+    "road_cases": 658
+  },
+  "decisions_by_place": {
+    "Immouzzer area, Morocco": {
+      "first_zone_correct_pct": {
+        "EmberWay": 95.5,
+        "relief + wind formula": 86.6,
+        "closest fire": 48.2,
+        "longest evacuation": 50.0
+      },
+      "first_zone_cases": 112,
+      "road_open_long_enough_pct": {
+        "EmberWay": 100.0,
+        "relief + wind formula": 98.5,
+        "shortest open road": 78.8
+      },
+      "road_cases": 66
+    },
+    "North Evia, Greece": {
+      "first_zone_correct_pct": {
+        "EmberWay": 84.6,
+        "relief + wind formula": 71.1,
+        "closest fire": 64.7,
+        "longest evacuation": 23.9
+      },
+      "first_zone_cases": 201,
+      "road_open_long_enough_pct": {
+        "EmberWay": 97.6,
+        "relief + wind formula": 98.8,
+        "shortest open road": 81.2
+      },
+      "road_cases": 85
+    },
+    "Paradise area, California": {
+      "first_zone_correct_pct": {
+        "EmberWay": 88.3,
+        "relief + wind formula": 69.9,
+        "closest fire": 48.5,
+        "longest evacuation": 13.6
+      },
+      "first_zone_cases": 103,
+      "road_open_long_enough_pct": {
+        "EmberWay": 100.0,
+        "relief + wind formula": 100.0,
+        "shortest open road": 84.4
+      },
+      "road_cases": 192
+    },
+    "Pedrogao Grande, Portugal": {
+      "first_zone_correct_pct": {
+        "EmberWay": 82.3,
+        "relief + wind formula": 53.0,
+        "closest fire": 37.2,
+        "longest evacuation": 22.0
+      },
+      "first_zone_cases": 164,
+      "road_open_long_enough_pct": {
+        "EmberWay": 100.0,
+        "relief + wind formula": 100.0,
+        "shortest open road": 73.4
+      },
+      "road_cases": 154
+    },
+    "Manavgat hills, Turkey": {
+      "first_zone_correct_pct": {
+        "EmberWay": 92.4,
+        "relief + wind formula": 59.1,
+        "closest fire": 51.5,
+        "longest evacuation": 36.4
+      },
+      "first_zone_cases": 66,
+      "road_open_long_enough_pct": {
+        "EmberWay": 100.0,
+        "relief + wind formula": 100.0,
+        "shortest open road": 92.2
+      },
+      "road_cases": 51
+    },
+    "Santa Juana, Chile": {
+      "first_zone_correct_pct": {
+        "EmberWay": 100.0,
+        "relief + wind formula": 85.7,
+        "closest fire": 100.0,
+        "longest evacuation": 78.6
+      },
+      "first_zone_cases": 28,
+      "road_open_long_enough_pct": {
+        "EmberWay": 100.0,
+        "relief + wind formula": 99.1,
+        "shortest open road": 79.1
+      },
+      "road_cases": 110
+    }
+  },
+  "ms_per_route": 0.0099
+}

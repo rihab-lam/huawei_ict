@@ -1,0 +1,7 @@
+numpy<2
+scipy
+mindspore==2.11.0
+# only to download maps again:
+rasterio
+# only for the tests:
+pytest

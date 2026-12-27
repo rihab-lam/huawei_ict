@@ -1,0 +1,59 @@
+{
+  "fires": 94,
+  "from_minute": 30,
+  "to_minute": 90,
+  "sharing": {
+    "1": {
+      "fire_surface_seen_pct": 89.6,
+      "burning_cells_seen_last_10_min_pct": 90.0,
+      "burning_cells_seen_last_5_min_pct": 78.2
+    },
+    "2": {
+      "fire_surface_seen_pct": 95.7,
+      "burning_cells_seen_last_10_min_pct": 98.3,
+      "burning_cells_seen_last_5_min_pct": 93.7
+    },
+    "3": {
+      "fire_surface_seen_pct": 97.7,
+      "burning_cells_seen_last_10_min_pct": 99.7,
+      "burning_cells_seen_last_5_min_pct": 98.0
+    },
+    "4": {
+      "fire_surface_seen_pct": 98.6,
+      "burning_cells_seen_last_10_min_pct": 99.9,
+      "burning_cells_seen_last_5_min_pct": 99.3
+    },
+    "6": {
+      "fire_surface_seen_pct": 99.2,
+      "burning_cells_seen_last_10_min_pct": 100.0,
+      "burning_cells_seen_last_5_min_pct": 99.9
+    }
+  },
+  "no sharing": {
+    "1": {
+      "fire_surface_seen_pct": 89.5,
+      "burning_cells_seen_last_10_min_pct": 89.8,
+      "burning_cells_seen_last_5_min_pct": 78.1
+    },
+    "2": {
+      "fire_surface_seen_pct": 93.1,
+      "burning_cells_seen_last_10_min_pct": 94.4,
+      "burning_cells_seen_last_5_min_pct": 86.4
+    },
+    "3": {
+      "fire_surface_seen_pct": 94.9,
+      "burning_cells_seen_last_10_min_pct": 96.5,
+      "burning_cells_seen_last_5_min_pct": 90.5
+    },
+    "4": {
+      "fire_surface_seen_pct": 96.2,
+      "burning_cells_seen_last_10_min_pct": 97.9,
+      "burning_cells_seen_last_5_min_pct": 93.4
+    },
+    "6": {
+      "fire_surface_seen_pct": 97.5,
+      "burning_cells_seen_last_10_min_pct": 98.9,
+      "burning_cells_seen_last_5_min_pct": 96.0
+    }
+  }
+}
