@@ -22,26 +22,25 @@ Ces étapes n'ont pas encore été essayées sur un vrai compte. ECS, l'adresse 
 
 ## 3. Installer l'app
 
-Connectez-vous en SSH, puis lancez ces blocs un par un.
+Connectez-vous au serveur en SSH, puis lancez ces deux commandes :
 
 ```bash
-sudo apt update && sudo apt install -y git python3-venv libgl1 libglib2.0-0t64 libgomp1
+sudo git clone -b firesight-app https://github.com/rihab-lam/huawei_ict /opt/firesight
 ```
 ```bash
-sudo git clone https://github.com/rihab-lam/huawei_ict /opt/firesight
-cd /opt/firesight && sudo python3 -m venv venv
-```
-```bash
-sudo venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-sudo venv/bin/pip install -r requirements.txt esdk-obs-python
-```
-```bash
-sudo venv/bin/python -m pytest tests app
+sudo bash /opt/firesight/scripts/installer_ecs.sh
 ```
 
-Les tests doivent passer avant de continuer.
+Le script installe les outils, lance les tests et démarre l'app. Il s'arrête à la première erreur. À la fin, il affiche « FireSight fonctionne ».
 
-## 4. Régler OBS et garder l'app allumée
+Pour mettre l'app à jour plus tard :
+
+```bash
+sudo git config --global --add safe.directory /opt/firesight
+sudo git -C /opt/firesight pull && sudo bash /opt/firesight/scripts/installer_ecs.sh
+```
+
+## 4. Relier OBS
 
 ```bash
 sudo nano /etc/firesight.env
@@ -59,24 +58,7 @@ OBS_BUCKET=argan-guard-demo
 Puis :
 
 ```bash
-sudo chmod 600 /etc/firesight.env
-sudo useradd --system --create-home firesight
-sudo tee /etc/systemd/system/firesight.service > /dev/null <<'FIN'
-[Unit]
-Description=FireSight
-After=network-online.target
-
-[Service]
-User=firesight
-WorkingDirectory=/opt/firesight
-EnvironmentFile=/etc/firesight.env
-ExecStart=/opt/firesight/venv/bin/streamlit run app/app.py --server.address 0.0.0.0 --server.port 7860 --server.headless true
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-FIN
-sudo systemctl enable --now firesight
+sudo chmod 600 /etc/firesight.env && sudo systemctl restart firesight
 ```
 
 ## 5. Vérifier
