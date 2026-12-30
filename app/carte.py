@@ -4,8 +4,30 @@ import numpy as np
 
 from scenarios import limites, vers_point
 
-ROUGE, BRUN, BLEU, GRIS, ENCRE = "#dc321e", "#3b3330", "#1769d2", "#6b6b6b", "#1c2420"
+ROUGE, BRUN, BLEU, GRIS, ENCRE = "#dc321e", "#3b3330", "#2f8cff", "#d5dad7", "#1c2420"
 SATELLITE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+
+# Couleur d'une zone selon sa marge. Les seuils sont un choix d'affichage, pas un résultat.
+URGENCES = [("aucune route à temps", None, "#8e0f1f", "#fff"), ("moins de 30 min", 30, "#e5342b", "#fff"),
+            ("30 à 60 min", 60, "#ff8a1f", "#1c1206"), ("60 à 120 min", 120, "#f6cf3c", "#1c1206"),
+            ("plus de 120 min", float("inf"), "#3fae6b", "#06180d")]
+
+
+def urgence(priorite):
+    """(texte, seuil, fond, encre) pour une ligne de l'ordre d'évacuation."""
+    if priorite["no_route_in_time"]:
+        return URGENCES[0]
+    return next(u for u in URGENCES[1:] if priorite["margin_min"] < u[1])
+
+
+def legende():
+    """Légende affichée au-dessus de la carte."""
+    puce = lambda c, t, forme="": f"<span><i style='background:{c};{forme}'></i>{t}</span>"
+    trait = "height:4px;width:20px;border-radius:2px"
+    return ("<div class='legende'>" + puce(ROUGE, "en feu") + puce(BRUN, "brûlé", "border:1px solid #8b817c")
+            + puce(BLEU, "chemin proposé", trait) + puce(GRIS, "autre route", trait)
+            + puce("#fff", "drone", "border-radius:50%;border:2px solid #7c8a90")
+            + "<em>Marge des zones</em>" + "".join(puce(f, t) for t, _, f, _ in URGENCES) + "</div>")
 
 
 def fond(site_id, satellite=False):
@@ -21,12 +43,11 @@ def fond(site_id, satellite=False):
     return m
 
 
-def _etiquette(texte, couleur, plein=False):
-    fond_, encre = (couleur, "#fff") if plein else ("#fff", ENCRE)
+def _etiquette(texte, fond_, encre):
     return folium.DivIcon(icon_size=(0, 0), icon_anchor=(0, 0), html=(
         f"<div style='transform:translate(-50%,-50%);width:max-content;background:{fond_};color:{encre};"
-        f"border:2px solid {couleur};border-radius:6px;padding:1px 7px;font:600 12px sans-serif;"
-        f"box-shadow:0 1px 3px #0005'>{texte}</div>"))
+        f"border:2px solid #fff;border-radius:6px;padding:1px 7px;font:700 12px sans-serif;"
+        f"box-shadow:0 1px 4px #000a'>{texte}</div>"))
 
 
 def _drone(site_id, position, texte, couleur=ENCRE):
@@ -39,7 +60,7 @@ def _drone(site_id, position, texte, couleur=ENCRE):
 
 def couche_patrouille(site_id, positions, choisi):
     g = folium.FeatureGroup("patrouille")
-    folium.Rectangle(limites(site_id), color=ENCRE, weight=2, fill=False, interactive=False).add_to(g)
+    folium.Rectangle(limites(site_id), color="#ff6a2b", weight=2, fill=False, interactive=False).add_to(g)
     for i, p in enumerate(positions):
         _drone(site_id, p, f"Drone {i + 1}", ROUGE if i == choisi else ENCRE).add_to(g)
     return g
@@ -48,7 +69,7 @@ def couche_patrouille(site_id, positions, choisi):
 def image_feu(etat, taille, agrandir=6):
     """Image transparente : rouge = en feu, brun = brûlé."""
     img = np.zeros((taille, taille, 4), np.uint8)
-    for cle, couleur in (("burnt", (59, 51, 48, 185)), ("burning", (220, 50, 30, 220))):
+    for cle, couleur in (("burnt", (59, 51, 48, 205)), ("burning", (255, 74, 28, 225))):
         if etat[cle]:
             l, c = np.array(etat[cle]).T
             img[l, c] = couleur
@@ -58,7 +79,7 @@ def image_feu(etat, taille, agrandir=6):
 def couche_simulation(site_id, plan, etat, toutes_les_routes=True):
     g = folium.FeatureGroup("simulation")
     boite = limites(site_id)
-    folium.Rectangle(boite, color=ENCRE, weight=2, fill=False, interactive=False).add_to(g)
+    folium.Rectangle(boite, color="#ff6a2b", weight=2, fill=False, interactive=False).add_to(g)
     if etat["burning"] or etat["burnt"]:
         folium.raster_layers.ImageOverlay(image_feu(etat, plan["grid"]), boite).add_to(g)
 
@@ -75,13 +96,11 @@ def couche_simulation(site_id, plan, etat, toutes_les_routes=True):
 
     rang = {p["zone"]: (i, p) for i, p in enumerate(etat["priorities"], 1)}
     for z in plan["zones"]:
-        texte, couleur, plein = z["name"], ENCRE, False
+        texte, fond_, encre = z["name"], "#fff", ENCRE
         if z["id"] in rang:
             i, p = rang[z["id"]]
-            texte = f"{i}. {texte}"
-            plein = i == 1 or p["no_route_in_time"]
-            couleur = ROUGE if plein else ENCRE
-        folium.Marker(vers_point(site_id, z["row"], z["col"]), icon=_etiquette(texte, couleur, plein)).add_to(g)
+            texte, (_, _, fond_, encre) = f"{i}. {texte}", urgence(p)
+        folium.Marker(vers_point(site_id, z["row"], z["col"]), icon=_etiquette(texte, fond_, encre)).add_to(g)
     if etat["minute"] >= 10:                       # les drones décollent à la minute 10
         for i, p in enumerate(etat["drones"]):
             _drone(site_id, p, f"Drone {i + 1}").add_to(g)

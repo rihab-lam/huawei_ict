@@ -80,7 +80,7 @@ def test_photo_confirmee_lance_le_moteur(app):
     etats = app.session_state["direct"]["states"]
     assert etats[0]["burning"] == [list(sc.drones_en_patrouille("gr_evia")[1])]     # position du drone choisi
     assert [e["minute"] for e in etats] == list(range(121))
-    assert app.metric[0].value == "60" and "drone 2" in app.success[0].value
+    assert app.metric[0].value == "60" and any("<b>drone 2</b>" in m.value for m in app.markdown)
 
 
 @pytest.mark.parametrize("site, message", [("gr_evia", "même zone"), ("fr_var", "autre lieu")])
@@ -153,3 +153,30 @@ def test_meme_nombre_de_drones_partout():
     for site in sc.ENREGISTRES:
         assert len(sc.drones_en_patrouille(site)) == sc.DRONE_COUNT
         assert all(len(e["drones"]) == sc.DRONE_COUNT for e in sc.charger(site)["states"])
+
+
+def test_couleur_selon_la_marge():
+    p = lambda marge, sans=False: {"margin_min": marge, "no_route_in_time": sans}
+    noms = [carte.urgence(x)[0] for x in (p(-4, True), p(0), p(29.9), p(30), p(60), p(120), p(170))]
+    assert noms == ["aucune route à temps", "moins de 30 min", "moins de 30 min", "30 à 60 min", "60 à 120 min",
+                    "plus de 120 min", "plus de 120 min"]
+
+
+def test_lecture_avance_puis_s_arrete_a_la_fin(app):
+    app.session_state["page"], app.session_state["source"] = "2. Simulation et évacuation", "gr_evia"
+    app.session_state["minute_gr_evia"] = 116
+    app.run()
+    bouton = lambda: app.button(key="bouton_lecture")
+    assert bouton().label == "Lecture"
+    bouton().click().run()
+    vues = [app.metric[0].value]
+    for _ in range(3):                       # la minuterie n'existe pas ici : chaque run joue une image
+        app.run()
+        vues.append(app.metric[0].value)
+    assert not app.exception
+    assert vues[-1] == "120" and [int(v) for v in vues] == sorted(int(v) for v in vues)
+    assert bouton().label == "Lecture"       # arrêtée toute seule
+    bouton().click().run()
+    assert int(app.metric[0].value) <= 4 and bouton().label == "Pause"      # repart du début
+    bouton().click().run()
+    assert bouton().label == "Lecture"

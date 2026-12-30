@@ -19,18 +19,43 @@ DIRECT = "Feu confirmé par l'opérateur"
 
 st.set_page_config("FireSight", "🔥", layout="wide")
 st.markdown("""<style>
-.block-container{padding-top:3.2rem;padding-bottom:2rem}
-h1{font-size:2.1rem!important;padding:0!important}
-.zone{border:1px solid #d9dfd8;border-radius:8px;padding:.55rem .8rem;margin-bottom:.5rem}
-.zone b{font-size:1.02rem}.zone span{color:#55605a;font-size:.9rem}
-.verdict{border-radius:8px;padding:.7rem 1rem;margin-bottom:.8rem;border:2px solid}
+.block-container{padding-top:1.1rem;padding-bottom:1.5rem;max-width:1500px}
+header[data-testid=stHeader]{background:transparent;height:0}
+.marque{display:flex;align-items:center;gap:.8rem}.marque svg{width:44px;height:44px;flex:none}
+.marque b{font-size:1.75rem;line-height:1.1;letter-spacing:.01em}
+.marque small{display:block;color:#a3b0b4;font-size:.86rem;font-weight:400}
+.etapes{display:flex;align-items:center;gap:.5rem;padding-top:.35rem}
+.etapes span{display:flex;align-items:center;gap:.45rem;color:#93a1a6;font-size:.95rem;white-space:nowrap}
+.etapes span i{width:26px;height:26px;border-radius:50%;border:2px solid #46555c;display:grid;place-items:center;
+ font:700 .8rem sans-serif}
+.etapes .faite{color:#e9eeec}.etapes .faite i{background:#2f7d50;border-color:#2f7d50;color:#fff}
+.etapes .active{color:#ff8a55;font-weight:700}.etapes .active i{background:#ff6a2b;border-color:#ff6a2b;color:#1c0d05}
+.etapes hr{flex:1;min-width:14px;max-width:46px;border:0;border-top:2px solid #35444b;margin:0}
+.simule{margin:.35rem 0 .5rem;background:#2b2110;border:1px solid #6b5120;color:#ffd58a;border-radius:8px;padding:.45rem .9rem;font-size:.92rem}
+.legende{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center;font-size:.84rem;color:#cfd8d5;
+ background:#1a2429;border:1px solid #2c393f;border-radius:8px;padding:.45rem .8rem}
+.legende span{display:flex;align-items:center;gap:.38rem;white-space:nowrap}
+.legende i{width:13px;height:13px;border-radius:3px;box-sizing:border-box}
+.legende em{color:#a3b0b4;border-left:1px solid #46555c;padding-left:.9rem}
+.zone{display:flex;justify-content:space-between;align-items:center;gap:.8rem;background:#1a2429;
+ border:1px solid #2c393f;border-radius:10px;padding:.65rem .8rem;margin-bottom:.5rem}
+.zone b{font-size:1.05rem}.zone span{color:#a3b0b4;font-size:.88rem}
+.zone strong{border-radius:7px;padding:.3rem .6rem;font-size:.98rem;text-align:center;white-space:nowrap}
+.verdict{border-radius:10px;padding:.7rem 1rem;margin-bottom:.8rem;border:2px solid}
 .verdict b{font-size:1.2rem}
-.verdict.alerte{border-color:#dc321e;background:#fdf1ee}.verdict.rien{border-color:#9aa69f;background:#f3f5f3}
+.verdict.alerte{border-color:#e5342b;background:#35150f}.verdict.rien{border-color:#46555c;background:#1a2429}
 .mesure{display:flex;align-items:center;gap:.8rem;margin:.25rem 0}.mesure span{width:5.5rem}
-.mesure i{flex:1;height:.55rem;background:#e3e8e3;border-radius:4px;overflow:hidden}
+.mesure i{flex:1;height:.55rem;background:#2c393f;border-radius:4px;overflow:hidden}
 .mesure u{display:block;height:100%}.mesure b{width:3rem;text-align:right}
-.urgent{border:2px solid #dc321e;background:#fdf1ee}
+.feu{color:#cfd8d5;font-size:.95rem}
+div[data-testid=stMetric]{background:#1a2429}
+@media(max-width:640px){div[data-testid=stColumn]:has(>div div[data-testid=stMetric]){min-width:calc(50% - .5rem)!important;flex:1 1 calc(50% - .5rem)!important}
+ .etapes{gap:.3rem;padding:.2rem 0 .7rem}.etapes hr{min-width:6px}.etapes span{font-size:.82rem}}
 </style>""", unsafe_allow_html=True)
+LOGO = ("<svg viewBox='0 0 48 48' aria-hidden='true'><circle cx='24' cy='24' r='22' fill='none' stroke='#ff6a2b' "
+        "stroke-width='2.5'/><path d='M24 1v8M24 39v8M1 24h8M39 24h8' stroke='#ff6a2b' stroke-width='2.5'/>"
+        "<path d='M25 11c1 6 9 9 9 17a10 10 0 0 1-20 0c0-5 3-7 4-11 2 2 3 3 3 5 3-3 4-6 4-11z' fill='#ff6a2b'/>"
+        "<path d='M24 25c1 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z' fill='#ffd58a'/></svg>")
 s = st.session_state
 
 
@@ -62,10 +87,11 @@ def confirmer(site, numero, position):
     s.pop("direct", None)
     s.pop("secours", None)
     s.source, s.page, s.a_lancer = DIRECT, SIMULATION, True
+    s.lecture = False
 
 
 def page_detection():
-    gauche, droite = st.columns([1.5, 1], gap="large")
+    gauche, droite = st.columns([1.7, 1], gap="medium")
     with droite:
         st.subheader("Position du drone")
         site = st.selectbox("Zone surveillée", list(sc.lieux()), key="site",
@@ -74,7 +100,7 @@ def page_detection():
         numero = st.radio("Drone qui a envoyé la photo", range(len(positions)), key="drone", horizontal=True,
                           format_func=lambda i: f"Drone {i + 1}")
         st_folium(carte.fond(site), feature_group_to_add=carte.couche_patrouille(site, positions, numero),
-                  key=f"patrouille_{site}", height=330, use_container_width=True, returned_objects=[])
+                  key=f"patrouille_{site}", height=420, use_container_width=True, returned_objects=[])
         lat, lon = sc.vers_point(site, *positions[numero])
         st.caption(f"Drone {numero + 1} : {lat:.4f}, {lon:.4f} (position simulée)")
 
@@ -161,12 +187,12 @@ def donnees_direct():
         st.info("Aucun feu confirmé. Passez par l'étape Détection, ou choisissez un scénario enregistré.")
         return None
     lat, lon = sc.vers_point(feu["site"], *feu["case"])
-    st.success(f"Feu confirmé par l'opérateur : drone {feu['drone']}, {sc.nom(feu['site'])}, "
-               f"{lat:.4f}, {lon:.4f} (position simulée).")
-    a, b, c = st.columns([1, 1, 1], vertical_alignment="bottom")
+    st.markdown(f"<div class='feu'>Feu confirmé par l'opérateur : <b>drone {feu['drone']}</b>, "
+                f"{sc.nom(feu['site'])}, {lat:.4f}, {lon:.4f} (position simulée).</div>", unsafe_allow_html=True)
+    a, b, c = st.columns([1.4, 1, 1], vertical_alignment="bottom")
     vitesse = a.slider("Vent (m/s)", 0, 20, 10, key="vent")
     vers = b.selectbox("Le vent pousse le feu vers", list(VENTS), index=2, key="vers")
-    if c.button("Relancer avec ce vent", type="primary", width="stretch") or s.pop("a_lancer", False):
+    if c.button("Relancer avec ce vent", width="stretch") or s.pop("a_lancer", False):
         s.pop("a_lancer", None)
         lancer(feu, vitesse, vers)
     if s.get("secours"):
@@ -188,11 +214,18 @@ def enregistre(site):
     return sc.charger(site)
 
 
+def indicateurs(plan, etat):
+    noms = {z["id"]: z["name"] for z in plan["zones"]}
+    a, b, c, d = st.columns(4)
+    a.metric("Minute", etat["minute"], border=True)
+    b.metric("Surface touchée (km²)", f"{etat['burnt_km2']:.2f}".replace(".", ","), border=True,
+             help="Surface brûlée ou en feu, dans la simulation")
+    c.metric("Feu vu par les drones", f"{etat['fire_surface_seen_pct']:.0f} %", border=True)
+    d.metric("Zone prioritaire", noms[etat["priorities"][0]["zone"]] if etat["priorities"] else "En attente",
+             border=True)
+
+
 def panneau(plan, etat):
-    a, b, c = st.columns(3)
-    a.metric("Minute", etat["minute"])
-    b.metric("Surface (km²)", f"{etat['burnt_km2']:.2f}".replace(".", ","), help="Surface brûlée ou en feu")
-    c.metric("Feu vu", f"{etat['fire_surface_seen_pct']:.0f} %", help="Part de la surface touchée vue par les drones")
     st.subheader("Ordre d'évacuation proposé")
     if not etat["priorities"]:
         st.info("En attente de la première observation. Les drones décollent à la minute 10.")
@@ -200,61 +233,110 @@ def panneau(plan, etat):
     noms = {z["id"]: z["name"] for z in plan["zones"]}
     duree = {r["id"]: r["evac_min"] for r in plan["routes"]}
     for i, p in enumerate(etat["priorities"], 1):
+        _, _, fond, encre = carte.urgence(p)
         if p["no_route_in_time"]:
-            texte = "AUCUNE ROUTE À TEMPS : prévenez les secours"
+            marge, detail = "ALERTE", "Aucune route à temps : prévenez les secours"
         else:
-            texte = f"Marge : {'plus de ' if p['beyond_horizon'] else ''}{p['margin_min']:.0f} min"
-        urgent = " urgent" if i == 1 or p["no_route_in_time"] else ""
-        st.markdown(f"<div class='zone{urgent}'><b>{i}. {noms[p['zone']]}</b><br><span>{texte}. "
-                    f"Évacuation : {duree[p['route']]:.0f} min</span></div>", unsafe_allow_html=True)
-    st.caption("Marge = minutes avant que la route soit coupée (estimation prudente) moins minutes pour évacuer.")
+            marge = f"{'+ de ' if p['beyond_horizon'] else ''}{p['margin_min']:.0f} min"
+            detail = f"Il faut {duree[p['route']]:.0f} min pour évacuer"
+        st.markdown(f"<div class='zone'><div><b>{i}. {noms[p['zone']]}</b><br><span>{detail}</span></div>"
+                    f"<strong style='background:{fond};color:{encre}'>{marge}</strong></div>", unsafe_allow_html=True)
+    st.caption("La couleur montre la marge : minutes avant que la route soit coupée (estimation prudente du réseau "
+               "MindSpore) moins minutes pour évacuer. L'opérateur valide chaque départ.")
+
+
+PAS_LECTURE, PAUSE_LECTURE = 2, 0.8          # minutes simulées par image, secondes entre deux images
+
+
+def basculer_lecture(cle, derniere):
+    s.lecture = not s.get("lecture")
+    if s.lecture and s[cle] >= derniere:     # déjà à la fin : on repart du début
+        s[cle] = 0
+
+
+def tableau_de_bord(site, donnees, cle):
+    """Curseur, indicateurs, carte et ordre d'évacuation. Se redessine seul pendant la lecture."""
+    plan, etats = donnees["map"], donnees["states"]
+    minutes = [e["minute"] for e in etats]
+    s.setdefault(cle, min(60, minutes[-1]))
+    if s.get("lecture") and s.pop("image_montree", False):
+        s[cle] = min(s[cle] + PAS_LECTURE, minutes[-1])
+        if s[cle] == minutes[-1]:
+            s.lecture = False
+            st.rerun()                       # arrête la minuterie
+    a, b = st.columns([1, 6], vertical_alignment="bottom")
+    if a.button("Pause" if s.get("lecture") else "Lecture", type="primary", width="stretch", key="bouton_lecture",
+                icon=":material/pause:" if s.get("lecture") else ":material/play_arrow:",
+                on_click=basculer_lecture, args=(cle, minutes[-1])):
+        st.rerun()                           # démarre ou arrête la minuterie
+    minute = b.select_slider("Minutes depuis le départ du feu", minutes, key=cle)
+    etat = etats[minutes.index(minute)]
+    etape = 3 if etat["priorities"] else 2
+    if s.get("etape") != etape:
+        s.etape = etape
+        st.rerun()                           # met à jour l'en-tête
+
+    indicateurs(plan, etat)
+    gauche, droite = st.columns([2.3, 1], gap="medium")
+    with gauche:
+        st.markdown(carte.legende(), unsafe_allow_html=True)
+        st_folium(carte.fond(site, s.fond == "Satellite"), height=600, use_container_width=True, returned_objects=[],
+                  feature_group_to_add=carte.couche_simulation(site, plan, etat, s.routes),
+                  key=f"carte_{site}_{s.fond}")
+        st.caption("Les routes sont fabriquées par le programme : elles ne suivent pas les vraies routes de la carte.")
+    with droite:
+        panneau(plan, etat)
+    s.image_montree = True
 
 
 def page_simulation():
-    choix = [DIRECT, *sc.ENREGISTRES]
     s.setdefault("source", DIRECT if s.get("feu") else sc.ENREGISTRES[0])
-    source = st.selectbox("Scénario", choix, key="source", format_func=lambda i: i if i == DIRECT else
-                          f"Enregistré : {sc.nom(i)}")
+    a, b, c = st.columns([2.2, 1, 1], vertical_alignment="bottom")
+    source = a.selectbox("Scénario", [DIRECT, *sc.ENREGISTRES], key="source", format_func=lambda i: i if i == DIRECT
+                         else f"Enregistré : {sc.nom(i)}")
+    b.segmented_control("Fond de carte", ["Satellite", "Plan"], key="fond", required=True)
+    c.toggle("Toutes les routes", key="routes")
     resultat = donnees_direct() if source == DIRECT else (source, enregistre(source))
     if not resultat:
+        s.etape, s.lecture = 2, False
         return
     site, donnees = resultat
-    plan, etats = donnees["map"], donnees["states"]
-    minutes = [e["minute"] for e in etats]
-    minute = st.select_slider("Temps écoulé depuis le départ du feu (minutes)", minutes,
-                              value=min(60, minutes[-1]), key=f"minute_{source}")
-    etat = etats[minutes.index(minute)]
-    gauche, droite = st.columns([1.9, 1], gap="large")
-    with gauche:
-        a, b = st.columns(2)
-        satellite = a.toggle("Vue satellite", key="satellite")
-        routes = b.toggle("Montrer toutes les routes", value=True, key="routes")
-        st_folium(carte.fond(site, satellite), height=600, use_container_width=True, returned_objects=[],
-                  feature_group_to_add=carte.couche_simulation(site, plan, etat, routes),
-                  key=f"carte_{site}_{satellite}")
-        st.caption("Rouge : en feu. Brun : brûlé. Bleu : chemin proposé. Pointillés : autres routes. Ronds : drones. "
-                   "Les routes sont fabriquées par le programme : elles ne suivent pas les vraies routes de la carte.")
-    with droite:
-        panneau(plan, etat)
+    st.fragment(tableau_de_bord, run_every=PAUSE_LECTURE if s.get("lecture") else None)(
+        site, donnees, f"minute_{source}")
+
+
+def entete():
+    active = 1 if s.page == DETECTION else s.get("etape", 2)
+    rendu = []
+    for i, nom in enumerate(("Détecter", "Simuler", "Évacuer"), 1):
+        # Une étape est cochée seulement si elle a vraiment été faite.
+        faite = i < active and (i > 1 or s.get("feu") and s.get("source") == DIRECT)
+        classe = "active" if i == active else "faite" if faite else ""
+        rendu.append(f"<span class='{classe}'><i>{'✓' if faite else i}</i>{nom}</span>")
+    a, b, c = st.columns([1.5, 1.5, 1.3], vertical_alignment="center")
+    a.markdown(f"<div class='marque'>{LOGO}<div><b>FireSight</b><small>Voir le feu, prévoir sa route, évacuer à "
+               "temps</small></div></div>", unsafe_allow_html=True)
+    b.markdown(f"<div class='etapes'>{'<hr>'.join(rendu)}</div>", unsafe_allow_html=True)
+    c.segmented_control("Page", [DETECTION, SIMULATION], key="page", required=True, label_visibility="collapsed")
+    st.markdown("<div class='simule'><b>Simulation.</b> Relief et végétation réels. Drones, positions, feu et routes "
+                "simulés. Décision validée par l'opérateur.</div>", unsafe_allow_html=True)
 
 
 # ---------- Page ----------
 s.setdefault("page", DETECTION)
 s.setdefault("site", sc.ENREGISTRES[0])
 s.setdefault("drone", 0)
+s.setdefault("fond", "Satellite")
+s.setdefault("routes", True)
 # Streamlit oublie les choix d'une page non affichée : on les garde.
-for cle in ("site", "drone", "source", "satellite", "routes"):
+for cle in ("site", "drone", "source", "fond", "routes"):
     if cle in s:
         s[cle] = s[cle]
-st.title("FireSight")
-st.caption("Voir le feu, prévoir sa route, évacuer à temps.")
-st.warning("Simulation sur données réelles de relief et de végétation. Drones, positions, feu et routes simulés. "
-           "Décision validée par l'opérateur.")
-st.segmented_control("Étape", [DETECTION, SIMULATION], key="page", required=True, label_visibility="collapsed")
+entete()
 if s.page == DETECTION:
+    s.lecture = False
     page_detection()
 else:
     page_simulation()
-st.divider()
 st.caption("Équipe Vortex, Huawei ICT Competition 2026-2027. Code public : github.com/rihab-lam/huawei_ict. "
-           "Données : ESA WorldCover 2021 (CC BY 4.0), Copernicus DEM GLO-30, D-Fire, © OpenStreetMap.")
+           "Données : ESA WorldCover 2021 (CC BY 4.0), Copernicus DEM GLO-30, D-Fire, © OpenStreetMap, Esri.")

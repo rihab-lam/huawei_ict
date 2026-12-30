@@ -6,7 +6,9 @@ toolbarMode = "viewer"
 [browser]
 gatherUsageStats = false
 [theme]
-primaryColor = "#c8401f"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f1f4f0"
-textColor = "#1c2420"
+base = "dark"
+primaryColor = "#ff6a2b"
+backgroundColor = "#0e1417"
+secondaryBackgroundColor = "#1a2429"
+textColor = "#e9eeec"
+borderColor = "#2c393f"
