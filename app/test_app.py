@@ -53,7 +53,8 @@ def test_scenarios_enregistres(app):
     app.session_state["page"] = "2. Simulation et évacuation"
     app.run()
     for site in sc.ENREGISTRES:
-        app.selectbox(key="source").select(site).run()
+        app.session_state["source"] = site
+        app.run()
         assert not app.exception
         etat = next(e for e in sc.charger(site)["states"] if e["minute"] == 60)
         assert app.metric[0].value == "60"
@@ -199,3 +200,14 @@ def test_pas_de_petits_textes_gris_mais_a_propos_complet(app):
         app.run()
         assert not app.caption
         assert any("sont simulés" in m.value and "ESA WorldCover" in m.value for m in app.markdown)
+
+
+def test_position_de_chaque_drone_et_exemple_sans_feu(app):
+    app.run()
+    choix = app.radio(key="drone").options
+    assert len(choix) == 3 and choix[0] == "Drone 1 : 30,6815° N, 9,4902° O"
+    app.session_state["page"] = "2. Simulation et évacuation"
+    app.run()
+    assert not app.selectbox and app.metric[1].value.endswith(" ha")
+    assert any("Exemple enregistré" in m.value for m in app.markdown)
+    assert not any("pour évacuer</span>" in m.value for m in app.markdown)

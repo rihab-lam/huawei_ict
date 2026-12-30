@@ -45,6 +45,13 @@ def vers_point(site_id, ligne, colonne):
     return [nord - (ligne + .5) / GRID * (nord - sud), ouest + (colonne + .5) / GRID * (est - ouest)]
 
 
+def coordonnees(site_id, position):
+    """Position écrite pour l'écran : 30,6815° N, 9,4902° O."""
+    lat, lon = vers_point(site_id, *position)
+    return (f"{abs(lat):.4f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.4f}° {'E' if lon >= 0 else 'O'}").replace(
+        ".", ",")
+
+
 @lru_cache(maxsize=8)
 def drones_en_patrouille(site_id):
     """Positions simulées, sur une case qui peut brûler et à 500 m au moins des zones habitées."""

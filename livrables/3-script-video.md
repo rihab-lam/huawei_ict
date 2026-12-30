@@ -17,4 +17,4 @@
 
 Ne dites pas « It runs on Huawei Cloud » : l'app filmée tourne sur votre PC.
 
-**Secours :** si le calcul en direct échoue, filmez le scénario enregistré « Nord de l'Eubée, Grèce » et dites "Here is a recorded simulation".
+**Secours :** si le calcul en direct échoue, rechargez la page et ouvrez « 2. Simulation et évacuation » : l'exemple enregistré d'Immouzzer s'affiche. Filmez-le et dites "Here is a recorded simulation".

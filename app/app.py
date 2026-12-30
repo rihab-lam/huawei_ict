@@ -51,7 +51,7 @@ header[data-testid=stHeader]{background:transparent;height:0}
 .legende em{color:var(--doux);border-left:1px solid var(--trait);padding-left:.9rem}
 .zone{display:flex;justify-content:space-between;align-items:center;gap:.8rem;background:var(--carte);
  border:1px solid var(--bord);border-radius:10px;padding:.65rem .8rem;margin-bottom:.5rem}
-.zone b{font-size:1.05rem}.zone span{color:var(--doux);font-size:.88rem}
+.zone b{font-size:1.05rem}
 .zone strong{border-radius:7px;padding:.3rem .6rem;font-size:.98rem;text-align:center;white-space:nowrap}
 .verdict{border-radius:10px;padding:.7rem 1rem;margin-bottom:.8rem;border:2px solid}
 .verdict b{font-size:1.2rem}
@@ -120,8 +120,8 @@ def page_detection():
         site = st.selectbox("Zone surveillée", list(sc.lieux()), key="site",
                             format_func=sc.nom)
         positions = sc.drones_en_patrouille(site)
-        numero = st.radio("Drone qui a envoyé la photo", range(len(positions)), key="drone", horizontal=True,
-                          format_func=lambda i: f"Drone {i + 1}")
+        numero = st.radio("Drone qui a envoyé la photo", range(len(positions)), key="drone",
+                          format_func=lambda i: f"Drone {i + 1} : {sc.coordonnees(site, positions[i])}")
         st_folium(carte.fond(site), feature_group_to_add=carte.couche_patrouille(site, positions, numero),
                   key=f"patrouille_{site}", height=420, use_container_width=True, returned_objects=[])
 
@@ -236,8 +236,8 @@ def indicateurs(plan, etat):
     noms = {z["id"]: z["name"] for z in plan["zones"]}
     a, b, c, d = st.columns(4)
     a.metric("Minute", etat["minute"], border=True)
-    b.metric("Surface touchée (km²)", f"{etat['burnt_km2']:.2f}".replace(".", ","), border=True,
-             help="Surface brûlée ou en feu dans la simulation")
+    b.metric("Surface simulée", f"{etat['burnt_km2'] * 100:.0f} ha", border=True,
+             help="Surface brûlée ou en feu, en hectares. 100 hectares = 1 km²")
     c.metric("Feu vu par les drones", f"{etat['fire_surface_seen_pct']:.0f} %", border=True)
     d.metric("Zone prioritaire", noms[etat["priorities"][0]["zone"]] if etat["priorities"] else "En attente",
              border=True)
@@ -249,15 +249,13 @@ def panneau(plan, etat):
         st.info("En attente de la première observation. Les drones décollent à la minute 10.")
         return
     noms = {z["id"]: z["name"] for z in plan["zones"]}
-    duree = {r["id"]: r["evac_min"] for r in plan["routes"]}
     for i, p in enumerate(etat["priorities"], 1):
         _, _, fond, encre = carte.urgence(p)
         if p["no_route_in_time"]:
-            marge, detail = "ALERTE", "Aucune route à temps : prévenez les secours"
+            marge = "ALERTE"
         else:
             marge = f"{'+ de ' if p['beyond_horizon'] else ''}{p['margin_min']:.0f} min"
-            detail = f"Il faut {duree[p['route']]:.0f} min pour évacuer"
-        st.markdown(f"<div class='zone'><div><b>{i}. {noms[p['zone']]}</b><br><span>{detail}</span></div>"
+        st.markdown(f"<div class='zone'><b>{i}. {noms[p['zone']]}</b>"
                     f"<strong style='background:{fond};color:{encre}'>{marge}</strong></div>", unsafe_allow_html=True)
 
 
@@ -306,16 +304,17 @@ def tableau_de_bord(site, donnees, cle):
 
 def page_simulation():
     s.setdefault("source", DIRECT if s.get("feu") else sc.ENREGISTRES[0])
-    a, b, c = st.columns([2.2, 1, 1], vertical_alignment="bottom")
-    source = a.selectbox("Scénario", [DIRECT, *sc.ENREGISTRES], key="source", format_func=lambda i: i if i == DIRECT
-                         else f"Enregistré : {sc.nom(i)}")
-    b.segmented_control("Fond de carte", ["Satellite", "Plan"], key="fond", required=True)
-    c.toggle("Toutes les routes", key="routes")
+    source = s.source                        # le feu confirmé, sinon un exemple enregistré
+    a, b, _ = st.columns([1, 1, 2.2], vertical_alignment="bottom")
+    a.segmented_control("Fond de carte", ["Satellite", "Plan"], key="fond", required=True)
+    b.toggle("Toutes les routes", key="routes")
     resultat = donnees_direct() if source == DIRECT else (source, enregistre(source))
     if not resultat:
         s.etape, s.lecture = 2, False
         return
     site, donnees = resultat
+    if source != DIRECT:
+        st.markdown(f"<div class='feu'>Exemple enregistré : <b>{sc.nom(site)}</b></div>", unsafe_allow_html=True)
     st.fragment(tableau_de_bord, run_every=PAUSE_LECTURE if s.get("lecture") else None)(
         site, donnees, f"minute_{source}")
 
@@ -360,7 +359,10 @@ with st.popover("À propos"):
 Le relief, la végétation et les bâtiments viennent de données réelles. Le feu, les drones, leurs positions et les routes
 sont simulés. C'est toujours une personne qui confirme le feu et valide l'évacuation.
 
-**Marge** : le temps avant que la route soit coupée, estimé par notre réseau MindSpore, moins le temps pour évacuer.
+**Marge** (le temps encadré de chaque zone) : le temps avant que la route soit coupée, estimé par notre réseau MindSpore, moins le temps pour évacuer.
+« ALERTE » veut dire qu'aucune route ne reste ouverte assez longtemps.
+
+**Surface** : notre modèle de feu n'est pas réglé sur de vrais incendies. Avec un vent fort, il peut être trop lent.
 
 Données : ESA WorldCover 2021 (CC BY 4.0), Copernicus DEM GLO-30, D-Fire, OpenStreetMap, Esri.
 [Code du projet](https://github.com/rihab-lam/huawei_ict/tree/firesight-app)""")
