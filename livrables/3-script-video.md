@@ -1,12 +1,12 @@
 # Vidéo de démonstration, 2 minutes
 
-**Avant de filmer :** lancez l'app, ouvrez une fois chaque page pour charger les cartes, préparez une photo de feu dont vous avez les droits, coupez les notifications. Enregistrement sous Windows : `Win + Alt + R`.
+**Avant de filmer :** lancez l'app, ouvrez une fois chaque page pour charger les cartes, préparez la photo `demo_photos/fumee-benton-2018.jpg`, coupez les notifications. Enregistrement sous Windows : `Win + Alt + R`.
 
 | Temps | À l'écran | Voix (anglais) |
 |---|---|---|
 | 0:00 | Titre de l'app | "When a forest fire starts, who must leave first? FireSight helps rescuers decide." |
 | 0:12 | Détection : choisir le lieu et le drone 2 | "Three simulated drones watch this area in Greece. Drone two sends a photo." |
-| 0:25 | Importer la photo, montrer les boîtes | "Our YOLO model marks smoke and flames, with its confidence. It can be wrong, so an operator must confirm." |
+| 0:25 | Importer la photo, montrer les boîtes | "Our YOLO model marks the smoke, with its confidence. It can be wrong, so an operator must confirm." |
 | 0:42 | Cliquer sur « Confirmer le départ de feu » | "Once confirmed, the fire starts at the position of the drone." |
 | 0:50 | Choisir le vent, « Lancer la simulation » (coupez l'attente au montage) | "We set the wind. The fire is simulated on the real relief and vegetation." |
 | 1:02 | Déplacer le curseur de 10 à 60 minutes | "Red cells are burning, brown cells are burnt. The drones follow the fire." |

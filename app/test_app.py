@@ -119,3 +119,12 @@ def test_photo_sans_feu(app):
 def test_fichier_illisible_dans_l_app(app):
     importer(app, b"pas une image")
     assert not app.exception and "lisible" in app.error[0].value
+
+
+@pytest.mark.parametrize("photo, attendu", [
+    ("fumee-benton-2018.jpg", "fumée"), ("fumee-cameron-peak.jpg", "fumée"),
+    ("fumee-vue-aerienne.jpg", "fumée"), ("foret-sans-feu-pyrenees.jpg", "Rien")])
+def test_photos_de_demo(photo, attendu):
+    pytest.importorskip("ultralytics")
+    zones = analyse.analyser((sc.RACINE / "demo_photos" / photo).read_bytes())
+    assert attendu in analyse.verdict([z for z in zones if z["confiance"] >= .25])[1]
