@@ -61,16 +61,35 @@ def test_scenarios_enregistres(app):
         assert any(f"1. Zone {'ABCD'[premiere]}" in m.value for m in app.markdown)
 
 
-def test_feu_confirme_lance_le_moteur(app):
-    pytest.importorskip("mindspore")
-    app.session_state["feu"] = {"site": "gr_evia", "drone": 2, "case": sc.drones_en_patrouille("gr_evia")[1]}
-    app.session_state["page"], app.session_state["source"] = "2. Simulation et évacuation", "Feu confirmé par l'opérateur"
+def confirmer_une_photo(app, site, drone):
+    """Le vrai parcours : lieu, drone, photo, puis le bouton de confirmation."""
     app.run()
-    next(b for b in app.button if b.label == "Lancer la simulation").click().run()
+    app.selectbox(key="site").select(site).run()
+    app.radio(key="drone").set_value(drone).run()
+    photo = (sc.RACINE / "demo_photos" / "fumee-benton-2018.jpg").read_bytes()
+    app.file_uploader[0].upload("photo.jpg", photo, "image/jpeg").run()
+    next(b for b in app.button if b.label == f"Confirmer le feu au drone {drone + 1}").click().run()
+    return app
+
+
+def test_photo_confirmee_lance_le_moteur(app):
+    pytest.importorskip("mindspore")
+    pytest.importorskip("ultralytics")
+    confirmer_une_photo(app, "gr_evia", 1)
     assert not app.exception and not app.error
-    direct = app.session_state["direct"]
-    assert direct["states"][0]["burning"] == [list(sc.drones_en_patrouille("gr_evia")[1])]
-    assert [e["minute"] for e in direct["states"]] == list(range(121))
+    etats = app.session_state["direct"]["states"]
+    assert etats[0]["burning"] == [list(sc.drones_en_patrouille("gr_evia")[1])]     # position du drone choisi
+    assert [e["minute"] for e in etats] == list(range(121))
+    assert app.metric[0].value == "60" and "drone 2" in app.success[0].value
+
+
+@pytest.mark.parametrize("site, message", [("gr_evia", "même zone"), ("fr_var", "autre lieu")])
+def test_secours_annonce_si_le_moteur_echoue(app, monkeypatch, site, message):
+    pytest.importorskip("ultralytics")
+    monkeypatch.setattr(sc, "moteur_disponible", lambda: (False, "panne simulée"))
+    confirmer_une_photo(app, site, 0)
+    assert not app.exception
+    assert "Scénario enregistré affiché" in app.error[0].value and message in app.error[0].value
     assert app.metric[0].value == "60"
 
 

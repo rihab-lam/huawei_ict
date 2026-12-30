@@ -60,7 +60,8 @@ def dessiner(image, zones):
 def confirmer(site, numero, position):
     s.feu = {"site": site, "drone": numero + 1, "case": position}
     s.pop("direct", None)
-    s.source, s.page = DIRECT, SIMULATION
+    s.pop("secours", None)
+    s.source, s.page, s.a_lancer = DIRECT, SIMULATION, True
 
 
 def page_detection():
@@ -134,31 +135,52 @@ def page_detection():
 
 
 # ---------- 2. Simulation ----------
+def lancer(feu, vitesse, vers):
+    """Vrai moteur depuis la position du drone. En cas d'échec : scénario enregistré, annoncé à l'écran."""
+    s.pop("direct", None)
+    s.pop("secours", None)
+    disponible, raison = sc.moteur_disponible()
+    if disponible:
+        texte = "Calcul de 120 minutes de feu"
+        barre = st.progress(0., texte)
+        try:
+            s.direct = {"reglages": (vitesse, vers), **sc.calculer(
+                feu["site"], *feu["case"], vitesse, VENTS[vers], avancement=lambda p: barre.progress(p, texte))}
+            return
+        except Exception as e:
+            raison = f"{type(e).__name__} : {e}"
+        finally:
+            barre.empty()
+    s.secours = {"site": sc.scenario_de_secours(feu["site"]), "raison": raison}
+
+
 def donnees_direct():
-    """Demande le vent, puis lance le vrai moteur depuis la position du drone."""
+    """(lieu affiché, données) pour le feu confirmé, ou None."""
     feu = s.get("feu")
     if not feu:
         st.info("Aucun feu confirmé. Passez par l'étape Détection, ou choisissez un scénario enregistré.")
         return None
-    st.write(f"**{sc.nom(feu['site'])}**, départ de feu au drone {feu['drone']}.")
+    lat, lon = sc.vers_point(feu["site"], *feu["case"])
+    st.success(f"Feu confirmé par l'opérateur : drone {feu['drone']}, {sc.nom(feu['site'])}, "
+               f"{lat:.4f}, {lon:.4f} (position simulée).")
     a, b, c = st.columns([1, 1, 1], vertical_alignment="bottom")
-    vitesse = a.slider("Vent (m/s)", 0, 20, 10)
-    vers = b.selectbox("Le vent pousse le feu vers", list(VENTS), index=2)
-    if c.button("Lancer la simulation", type="primary", width="stretch"):
-        disponible, raison = sc.moteur_disponible()
-        if not disponible:
-            st.error("Le calcul en direct n'est pas disponible sur cet ordinateur (MindSpore ne se charge pas). "
-                     "Utilisez un scénario enregistré.")
-            st.caption(raison)
-            return None
-        barre = st.progress(0., "Calcul de 120 minutes de feu")
-        s.direct = {"reglages": (vitesse, vers), **sc.calculer(
-            feu["site"], *feu["case"], vitesse, VENTS[vers], avancement=lambda p: barre.progress(
-                p, "Calcul de 120 minutes de feu"))}
-        barre.empty()
-    if s.get("direct") and s.direct["reglages"] != (vitesse, vers):
-        st.warning("Le vent a changé : relancez la simulation pour mettre la carte à jour.")
-    return s.get("direct")
+    vitesse = a.slider("Vent (m/s)", 0, 20, 10, key="vent")
+    vers = b.selectbox("Le vent pousse le feu vers", list(VENTS), index=2, key="vers")
+    if c.button("Relancer avec ce vent", type="primary", width="stretch") or s.pop("a_lancer", False):
+        s.pop("a_lancer", None)
+        lancer(feu, vitesse, vers)
+    if s.get("secours"):
+        lieu = s.secours["site"]
+        detail = ("Ce scénario est dans la même zone, mais son feu ne part pas du drone." if lieu == feu["site"]
+                  else "Il n'existe pas de scénario enregistré pour cette zone : celui-ci montre un autre lieu.")
+        st.error(f"Le calcul en direct n'a pas fonctionné. Scénario enregistré affiché : {sc.nom(lieu)}. {detail}")
+        st.caption(s.secours["raison"])
+        return lieu, enregistre(lieu)
+    if not s.get("direct"):
+        return None
+    if s.direct["reglages"] != (vitesse, vers):
+        st.warning("Le vent a changé : relancez pour mettre la carte à jour.")
+    return feu["site"], s.direct
 
 
 @st.cache_data(show_spinner=False)
@@ -193,10 +215,10 @@ def page_simulation():
     s.setdefault("source", DIRECT if s.get("feu") else sc.ENREGISTRES[0])
     source = st.selectbox("Scénario", choix, key="source", format_func=lambda i: i if i == DIRECT else
                           f"Enregistré : {sc.nom(i)}")
-    donnees = donnees_direct() if source == DIRECT else enregistre(source)
-    if not donnees:
+    resultat = donnees_direct() if source == DIRECT else (source, enregistre(source))
+    if not resultat:
         return
-    site = s.feu["site"] if source == DIRECT else source
+    site, donnees = resultat
     plan, etats = donnees["map"], donnees["states"]
     minutes = [e["minute"] for e in etats]
     minute = st.select_slider("Temps écoulé depuis le départ du feu (minutes)", minutes,

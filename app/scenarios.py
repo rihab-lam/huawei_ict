@@ -68,6 +68,11 @@ def charger(site_id):
     return json.loads((RACINE / "demo_data" / f"{site_id}.json").read_text(encoding="utf-8"))
 
 
+def scenario_de_secours(site_id):
+    """Le scénario enregistré de la zone s'il existe, sinon le premier."""
+    return site_id if site_id in ENREGISTRES else ENREGISTRES[0]
+
+
 def moteur_disponible():
     """Le calcul en direct a besoin de MindSpore."""
     try:
