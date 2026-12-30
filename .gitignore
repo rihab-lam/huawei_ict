@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+venv/
+*.log
+/detection/images/
+/detection/essais/
+/yolo11n.pt
+/yolo26n.pt

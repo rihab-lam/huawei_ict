@@ -1,0 +1,26 @@
+FIRESIGHT : CHIFFRES À CITER (fichier créé par scripts/chiffres.py)
+
+DÉTECTION, sur de vraies photos (detection/resultats)
+- Images D-Fire : 2000 (1400 apprentissage, 300 ajustement, 300 test)
+- Entraînement : YOLO11n, 20 tours, 416 pixels, 23.8 minutes, processeur
+- Précision 0.571, rappel 0.516, mAP50 0.511, mAP50-95 0.25
+- 169 images signalées sur 225 avec feu ou fumée ; 56 manquées
+- 11 fausses alertes sur 75 images sans feu ni fumée
+
+PRÉVISION ET ÉVACUATION, sur des feux SIMULÉS (results/metrics.json)
+- Apprentissage : 3144 feux dans 20 lieux. Test : 594 feux dans 6 lieux jamais vus
+- Première zone à évacuer bien choisie : 87.8 % des 674 cas
+  Formule relief + vent : 68.5 %. Zone la plus proche du feu : 53.0 %
+- Route choisie ouverte assez longtemps : 99.7 % des 658 cas
+  Formule relief + vent : 99.5 %. Route la plus courte : 80.5 %
+- Erreur sur les minutes avant coupure : 20.1 min. Formule : 20.5 min
+  Le hasard du feu empêche de descendre sous 15.5 min environ
+- Coupures dans l'heure annoncées : 97.6 %. Alertes justes : 65.0 %
+
+DRONES VIRTUELS (results/drones.json, 94 feux simulés, minutes 30 à 90)
+- Surface du feu vue avec 3 drones (comme dans l'app en direct) : 97.7 %
+- Avec 4 drones (comme dans les scénarios enregistrés) : 98.6 %
+
+À TOUJOURS DIRE
+- Le feu, les drones, leurs positions et les routes sont simulés. Le relief et la végétation sont réels.
+- L'IA de prévision fait presque comme la formule sur les minutes. Son avantage est le choix de la première zone.

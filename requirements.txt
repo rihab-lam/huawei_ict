@@ -1,7 +1,21 @@
+# FireSight - Python 3.11 ou 3.12 (MindSpore ne s'installe pas sur 3.13)
+# Moteur : feu, drones, temps avant coupure des routes
 numpy<2
 scipy
 mindspore==2.11.0
-# only to download maps again:
-rasterio
-# only for the tests:
+
+# Detection fumee et flammes
+ultralytics>=8.4,<9
+pillow
+
+# Application
+streamlit==1.69.0
+pyarrow==21.0.0        # les versions recentes exigent numpy 2
+folium==1.0.0
+streamlit-folium==0.29.0
+
+# Tests
 pytest
+
+# Seulement pour retelecharger les cartes (scripts/fetch_sites.py) :
+# rasterio

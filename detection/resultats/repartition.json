@@ -1,0 +1,23 @@
+{
+  "test": {
+    "images": 300,
+    "feu": 75,
+    "feu et fumee": 75,
+    "fumee": 75,
+    "rien": 75
+  },
+  "ajustement": {
+    "images": 300,
+    "feu": 75,
+    "feu et fumee": 75,
+    "fumee": 75,
+    "rien": 75
+  },
+  "apprentissage": {
+    "images": 1400,
+    "feu": 350,
+    "feu et fumee": 350,
+    "fumee": 350,
+    "rien": 350
+  }
+}

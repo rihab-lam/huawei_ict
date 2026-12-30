@@ -1,0 +1,28 @@
+{
+  "images_de_test": 300,
+  "taille": 416,
+  "precision": 0.571,
+  "rappel": 0.516,
+  "mAP50": 0.511,
+  "mAP50_95": 0.25,
+  "par_classe": {
+    "fumee": {
+      "precision": 0.609,
+      "rappel": 0.545,
+      "mAP50": 0.539
+    },
+    "feu": {
+      "precision": 0.533,
+      "rappel": 0.488,
+      "mAP50": 0.483
+    }
+  },
+  "seuil_de_confiance": 0.25,
+  "par_image": {
+    "feu_ou_fumee_signale": 169,
+    "feu_ou_fumee_manque": 56,
+    "fausse_alerte": 11,
+    "rien_et_silence": 64
+  },
+  "signale_et_bien_place": 151
+}
