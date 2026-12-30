@@ -31,7 +31,6 @@ header[data-testid=stHeader]{background:transparent;height:0}
 .etapes .faite{color:#e9eeec}.etapes .faite i{background:#2f7d50;border-color:#2f7d50;color:#fff}
 .etapes .active{color:#ff8a55;font-weight:700}.etapes .active i{background:#ff6a2b;border-color:#ff6a2b;color:#1c0d05}
 .etapes hr{flex:1;min-width:14px;max-width:46px;border:0;border-top:2px solid #35444b;margin:0}
-.simule{margin:.35rem 0 .5rem;background:#2b2110;border:1px solid #6b5120;color:#ffd58a;border-radius:8px;padding:.45rem .9rem;font-size:.92rem}
 .legende{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center;font-size:.84rem;color:#cfd8d5;
  background:#1a2429;border:1px solid #2c393f;border-radius:8px;padding:.45rem .8rem}
 .legende span{display:flex;align-items:center;gap:.38rem;white-space:nowrap}
@@ -318,8 +317,6 @@ def entete():
                "temps</small></div></div>", unsafe_allow_html=True)
     b.markdown(f"<div class='etapes'>{'<hr>'.join(rendu)}</div>", unsafe_allow_html=True)
     c.segmented_control("Page", [DETECTION, SIMULATION], key="page", required=True, label_visibility="collapsed")
-    st.markdown("<div class='simule'><b>Simulation.</b> Relief et végétation réels. Drones, positions, feu et routes "
-                "simulés. Décision validée par l'opérateur.</div>", unsafe_allow_html=True)
 
 
 # ---------- Page ----------
@@ -338,5 +335,7 @@ if s.page == DETECTION:
     page_detection()
 else:
     page_simulation()
+st.caption("Simulation : relief et végétation réels ; drones, positions, feu et routes simulés. Décision validée par "
+           "l'opérateur.")
 st.caption("Équipe Vortex, Huawei ICT Competition 2026-2027. Code public : github.com/rihab-lam/huawei_ict. "
            "Données : ESA WorldCover 2021 (CC BY 4.0), Copernicus DEM GLO-30, D-Fire, © OpenStreetMap, Esri.")
