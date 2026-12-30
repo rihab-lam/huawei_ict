@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from engine.config import DRONE_COUNT
 from engine.service import Simulation
 
 # site, start row, start column, wind in m/s, direction the wind blows to
@@ -16,7 +17,7 @@ if __name__ == "__main__":
     folder = ROOT / "demo_data"
     folder.mkdir(exist_ok=True)
     for site, row, col, speed, toward in DEMOS:
-        s = Simulation(site, row, col, speed, toward, drone_count=4, seed=3)
+        s = Simulation(site, row, col, speed, toward, drone_count=DRONE_COUNT, seed=3)
         states = [s.state()]
         for _ in range(60):
             s.advance(2)

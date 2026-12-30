@@ -9,7 +9,7 @@ Tous les chiffres viennent de `chiffres.txt`. Les documents doivent être en ang
 3. **Branch 1: detection** : D-Fire, YOLO11n, entraînement, résultats, `exemples_selection.jpg`, `fausses_alertes.jpg`.
 4. **Branch 2: simulation and forecast (EmberWay engine)** : cartes réelles, feu, drones, réseau MindSpore, `first_zone.png`, `road.png`, `drones.png`.
 5. **Web application** : captures des deux pages, rôle de l'opérateur.
-6. **Huawei technologies** : MindSpore (utilisé). ECS et OBS seulement après le déploiement, avec les captures. ModelArts et CodeArts Agent seulement s'ils sont utilisés.
+6. **Huawei technologies** : MindSpore (utilisé). ECS et OBS : « prepared, not deployed ». ModelArts et CodeArts Agent seulement s'ils sont utilisés.
 7. **Limits and next steps** : routes à remplacer par les vraies, feu non réglé sur de vrais incendies, détection à améliorer, vrais drones.
 8. **Sources and licences** : reprendre la fin du README.
 
@@ -25,7 +25,7 @@ Tous les chiffres viennent de `chiffres.txt`. Les documents doivent être en ang
 | 6 | MindSpore estimates when each road is cut | schéma 15 valeurs → 3 estimations |
 | 7 | The right first zone in 87.8% of simulated cases | `first_zone.png` |
 | 8 | Live demo | vidéo |
-| 9 | Built with Huawei technologies | captures, selon ce qui est fait |
+| 9 | Built with Huawei technologies | MindSpore ; ECS et OBS préparés, pas déployés |
 | 10 | Limits and next steps | trois limites, trois suites |
 
 ## À corriger dans les anciens documents

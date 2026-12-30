@@ -25,6 +25,7 @@ FUEL = {
 }                      # bare soil, snow and water do not burn
 
 # Drones (our assumptions, small quadcopters)
+DRONE_COUNT = 3             # same number everywhere in the app
 DRONE_SPEED_M_MIN = 720.0   # 12 m/s
 DRONE_VIEW_M = 200.0        # radius seen on the ground
 DETECT_P = 0.95             # chance to see a burning cell under the drone

@@ -147,3 +147,9 @@ def test_photos_de_demo(photo, attendu):
     pytest.importorskip("ultralytics")
     zones = analyse.analyser((sc.RACINE / "demo_photos" / photo).read_bytes())
     assert attendu in analyse.verdict([z for z in zones if z["confiance"] >= .25])[1]
+
+
+def test_meme_nombre_de_drones_partout():
+    for site in sc.ENREGISTRES:
+        assert len(sc.drones_en_patrouille(site)) == sc.DRONE_COUNT
+        assert all(len(e["drones"]) == sc.DRONE_COUNT for e in sc.charger(site)["states"])

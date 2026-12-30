@@ -21,6 +21,8 @@ venv\Scripts\python.exe -m pytest tests app
 venv\Scripts\python.exe -m streamlit run app/app.py
 ```
 
+Ensuite, un double-clic sur `Lancer FireSight.bat` suffit pour ouvrir l'app.
+
 ## Résultats
 
 Tous les chiffres sont dans [chiffres.txt](chiffres.txt), créé par `scripts/chiffres.py` à partir des fichiers de résultats.

@@ -1,6 +1,6 @@
 # Mettre FireSight sur Huawei Cloud
 
-Ces étapes n'ont pas encore été essayées sur un vrai compte. ECS, l'adresse IP et OBS peuvent être payants : vérifiez le prix ou vos crédits avant de valider.
+**Décision de l'équipe : démo filmée sur le PC, sans serveur payant.** Ce guide reste là pour plus tard. Ces étapes n'ont pas encore été essayées sur un vrai compte. ECS, l'adresse IP et OBS peuvent être payants : vérifiez le prix ou vos crédits avant de valider.
 
 **Avant de commencer :** le dossier FireSight doit être sur GitHub, car le serveur le télécharge de là.
 

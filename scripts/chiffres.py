@@ -29,8 +29,8 @@ PRÉVISION ET ÉVACUATION, sur des feux SIMULÉS (results/metrics.json)
 - Coupures dans l'heure annoncées : {t['warned_pct']} %. Alertes justes : {t['warnings_correct_pct']} %
 
 DRONES VIRTUELS (results/drones.json, {d['fires']} feux simulés, minutes {d['from_minute']} à {d['to_minute']})
-- Surface du feu vue avec 3 drones (comme dans l'app en direct) : {d['sharing']['3']['fire_surface_seen_pct']} %
-- Avec 4 drones (comme dans les scénarios enregistrés) : {d['sharing']['4']['fire_surface_seen_pct']} %
+- Surface du feu vue avec 3 drones (comme dans l'app) : {d['sharing']['3']['fire_surface_seen_pct']} %
+- Avec 4 drones : {d['sharing']['4']['fire_surface_seen_pct']} %
 
 À TOUJOURS DIRE
 - Le feu, les drones, leurs positions et les routes sont simulés. Le relief et la végétation sont réels.

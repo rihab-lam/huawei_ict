@@ -10,10 +10,10 @@ import numpy as np
 RACINE = Path(__file__).resolve().parents[1]
 if str(RACINE) not in sys.path:
     sys.path.insert(0, str(RACINE))
-from engine.config import CELL_M, GRID
+from engine.config import CELL_M, DRONE_COUNT, GRID
 from engine.world import load_sites, load_world
 
-NOMBRE_DRONES = 3
+NOMBRE_DRONES = DRONE_COUNT
 ENREGISTRES = ("ma_immouzzer", "gr_evia", "us_paradise")
 
 
