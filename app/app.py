@@ -3,6 +3,7 @@ import hashlib
 
 import streamlit as st
 from PIL import ImageDraw
+from streamlit import config
 from streamlit_folium import st_folium
 
 import analyse
@@ -17,37 +18,49 @@ VENTS = {"Nord": 0, "Nord-Est": 45, "Est": 90, "Sud-Est": 135, "Sud": 180, "Sud-
 DETECTION, SIMULATION = "1. Détection", "2. Simulation et évacuation"
 DIRECT = "Feu confirmé par l'opérateur"
 
+# Réglages Streamlit, puis couleurs de nos propres éléments (variables CSS).
+THEMES = {
+    "Sombre": ({"base": "dark", "primaryColor": "#ff6a2b", "backgroundColor": "#0e1417",
+                "secondaryBackgroundColor": "#1a2429", "textColor": "#e9eeec", "borderColor": "#2c393f"},
+               {"carte": "#1a2429", "bord": "#2c393f", "texte": "#e9eeec", "doux": "#a3b0b4", "trait": "#46555c",
+                "accent": "#ff8a55", "alerte": "#35150f"}),
+    "Clair": ({"base": "light", "primaryColor": "#d1440c", "backgroundColor": "#ffffff",
+               "secondaryBackgroundColor": "#f1f4f3", "textColor": "#1c2420", "borderColor": "#d3dad7"},
+              {"carte": "#f1f4f3", "bord": "#d3dad7", "texte": "#1c2420", "doux": "#55635f", "trait": "#9aa7a2",
+               "accent": "#b83a08", "alerte": "#fdeae6"}),
+}
+
 st.set_page_config("FireSight", "🔥", layout="wide")
 st.markdown("""<style>
 .block-container{padding-top:1.1rem;padding-bottom:1.5rem;max-width:1500px}
 header[data-testid=stHeader]{background:transparent;height:0}
 .marque{display:flex;align-items:center;gap:.8rem}.marque svg{width:44px;height:44px;flex:none}
 .marque b{font-size:1.75rem;line-height:1.1;letter-spacing:.01em}
-.marque small{display:block;color:#a3b0b4;font-size:.86rem;font-weight:400}
+.marque small{display:block;color:var(--doux);font-size:.86rem;font-weight:400}
 .etapes{display:flex;align-items:center;gap:.5rem;padding-top:.35rem}
-.etapes span{display:flex;align-items:center;gap:.45rem;color:#93a1a6;font-size:.95rem;white-space:nowrap}
-.etapes span i{width:26px;height:26px;border-radius:50%;border:2px solid #46555c;display:grid;place-items:center;
+.etapes span{display:flex;align-items:center;gap:.45rem;color:var(--doux);font-size:.95rem;white-space:nowrap}
+.etapes span i{width:26px;height:26px;border-radius:50%;border:2px solid var(--trait);display:grid;place-items:center;
  font:700 .8rem sans-serif}
-.etapes .faite{color:#e9eeec}.etapes .faite i{background:#2f7d50;border-color:#2f7d50;color:#fff}
-.etapes .active{color:#ff8a55;font-weight:700}.etapes .active i{background:#ff6a2b;border-color:#ff6a2b;color:#1c0d05}
-.etapes hr{flex:1;min-width:14px;max-width:46px;border:0;border-top:2px solid #35444b;margin:0}
-.legende{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center;font-size:.84rem;color:#cfd8d5;
- background:#1a2429;border:1px solid #2c393f;border-radius:8px;padding:.45rem .8rem}
+.etapes .faite{color:var(--texte)}.etapes .faite i{background:#2f7d50;border-color:#2f7d50;color:#fff}
+.etapes .active{color:var(--accent);font-weight:700}.etapes .active i{background:#ff6a2b;border-color:#ff6a2b;color:#1c0d05}
+.etapes hr{flex:1;min-width:14px;max-width:46px;border:0;border-top:2px solid var(--trait);margin:0}
+.legende{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center;font-size:.84rem;color:var(--texte);
+ background:var(--carte);border:1px solid var(--bord);border-radius:8px;padding:.45rem .8rem}
 .legende span{display:flex;align-items:center;gap:.38rem;white-space:nowrap}
 .legende i{width:13px;height:13px;border-radius:3px;box-sizing:border-box}
-.legende em{color:#a3b0b4;border-left:1px solid #46555c;padding-left:.9rem}
-.zone{display:flex;justify-content:space-between;align-items:center;gap:.8rem;background:#1a2429;
- border:1px solid #2c393f;border-radius:10px;padding:.65rem .8rem;margin-bottom:.5rem}
-.zone b{font-size:1.05rem}.zone span{color:#a3b0b4;font-size:.88rem}
+.legende em{color:var(--doux);border-left:1px solid var(--trait);padding-left:.9rem}
+.zone{display:flex;justify-content:space-between;align-items:center;gap:.8rem;background:var(--carte);
+ border:1px solid var(--bord);border-radius:10px;padding:.65rem .8rem;margin-bottom:.5rem}
+.zone b{font-size:1.05rem}.zone span{color:var(--doux);font-size:.88rem}
 .zone strong{border-radius:7px;padding:.3rem .6rem;font-size:.98rem;text-align:center;white-space:nowrap}
 .verdict{border-radius:10px;padding:.7rem 1rem;margin-bottom:.8rem;border:2px solid}
 .verdict b{font-size:1.2rem}
-.verdict.alerte{border-color:#e5342b;background:#35150f}.verdict.rien{border-color:#46555c;background:#1a2429}
+.verdict.alerte{border-color:#e5342b;background:var(--alerte)}.verdict.rien{border-color:var(--trait);background:var(--carte)}
 .mesure{display:flex;align-items:center;gap:.8rem;margin:.25rem 0}.mesure span{width:5.5rem}
-.mesure i{flex:1;height:.55rem;background:#2c393f;border-radius:4px;overflow:hidden}
+.mesure i{flex:1;height:.55rem;background:var(--bord);border-radius:4px;overflow:hidden}
 .mesure u{display:block;height:100%}.mesure b{width:3rem;text-align:right}
-.feu{color:#cfd8d5;font-size:.95rem}
-div[data-testid=stMetric]{background:#1a2429}
+.feu{color:var(--texte);font-size:.95rem}
+div[data-testid=stMetric]{background:var(--carte)}
 @media(max-width:640px){div[data-testid=stColumn]:has(>div div[data-testid=stMetric]){min-width:calc(50% - .5rem)!important;flex:1 1 calc(50% - .5rem)!important}
  .etapes{gap:.3rem;padding:.2rem 0 .7rem}.etapes hr{min-width:6px}.etapes span{font-size:.82rem}}
 </style>""", unsafe_allow_html=True)
@@ -56,6 +69,17 @@ LOGO = ("<svg viewBox='0 0 48 48' aria-hidden='true'><circle cx='24' cy='24' r='
         "<path d='M25 11c1 6 9 9 9 17a10 10 0 0 1-20 0c0-5 3-7 4-11 2 2 3 3 3 5 3-3 4-6 4-11z' fill='#ff6a2b'/>"
         "<path d='M24 25c1 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z' fill='#ffd58a'/></svg>")
 s = st.session_state
+
+
+def appliquer_theme():
+    """Donne le thème choisi à Streamlit, puis nos couleurs à la page. Le réglage vaut pour toute l'app ouverte."""
+    reglages, couleurs = THEMES[s.theme]
+    if any(config.get_option(f"theme.{k}") != v for k, v in reglages.items()):
+        for k, v in reglages.items():
+            config.set_option(f"theme.{k}", v)
+        st.rerun()                           # Streamlit n'envoie le thème qu'au début d'une exécution
+    st.markdown("<style>:root{" + "".join(f"--{k}:{v};" for k, v in couleurs.items()) + "}</style>",
+                unsafe_allow_html=True)
 
 
 # ---------- 1. Détection ----------
@@ -100,14 +124,13 @@ def page_detection():
                           format_func=lambda i: f"Drone {i + 1}")
         st_folium(carte.fond(site), feature_group_to_add=carte.couche_patrouille(site, positions, numero),
                   key=f"patrouille_{site}", height=420, use_container_width=True, returned_objects=[])
-        lat, lon = sc.vers_point(site, *positions[numero])
-        st.caption(f"Drone {numero + 1} : {lat:.4f}, {lon:.4f} (position simulée)")
 
     with gauche:
         st.subheader("Photo reçue")
         fichier = st.file_uploader("Importer une image", type=["jpg", "jpeg", "png"])
         seuil = st.slider("Confiance minimale", 0.05, 0.90, 0.25, 0.05,
-                          help="Plus bas : moins de feux manqués, mais plus de fausses alertes.")
+                          help="Le modèle donne une note à chaque fumée ou flamme. Sous ce seuil, elle n'est pas affichée. "
+                               "Plus bas, on rate moins de feux mais on a plus de fausses alertes.")
         if not fichier:
             st.info("Importez une photo de forêt, avec ou sans feu.")
             return
@@ -141,7 +164,7 @@ def page_detection():
         s.image = empreinte
         zones = [z for z in toutes if z["confiance"] >= seuil]
         niveau, titre, explication = analyse.verdict(zones)
-        st.markdown(f"<div class='verdict {niveau}'><b>{titre}</b><br>{explication}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='verdict {niveau}'><b>{titre}</b>{'<br>' if explication else ''}{explication}</div>", unsafe_allow_html=True)
         st.image(dessiner(image, zones), width="stretch")
         for z in zones:
             couleur = carte.ROUGE if z["classe"] == "feu" else carte.BLEU
@@ -149,11 +172,8 @@ def page_detection():
                         f"{z['confiance']:.0%};background:{couleur}'></u></i><b>{z['confiance']:.0%}</b></div>",
                         unsafe_allow_html=True)
         if not zones and toutes:
-            st.caption(f"{len(toutes)} zone(s) sous le seuil, la plus forte à {toutes[0]['confiance']:.0%}. "
-                       "Baissez la confiance minimale pour les voir.")
-        st.caption("Image non géolocalisée : position du drone simulée et confirmée par l'opérateur. "
-                   + ("Image enregistrée dans OBS (Huawei Cloud)." if stockage.actif()
-                      else "Image non conservée : stockage OBS non configuré."))
+            st.info(f"Le modèle hésite : il voit peut-être quelque chose, à {toutes[0]['confiance']:.0%} seulement. "
+                    "Baissez la confiance minimale pour l'afficher.")
         st.button(f"Confirmer le feu au drone {numero + 1}" if zones else
                   f"Je vois un feu : confirmer au drone {numero + 1}", type="primary" if zones else "secondary",
                   on_click=confirmer, args=(site, numero, positions[numero]))
@@ -185,9 +205,8 @@ def donnees_direct():
     if not feu:
         st.info("Aucun feu confirmé. Passez par l'étape Détection, ou choisissez un scénario enregistré.")
         return None
-    lat, lon = sc.vers_point(feu["site"], *feu["case"])
-    st.markdown(f"<div class='feu'>Feu confirmé par l'opérateur : <b>drone {feu['drone']}</b>, "
-                f"{sc.nom(feu['site'])}, {lat:.4f}, {lon:.4f} (position simulée).</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='feu'>Feu confirmé sur la photo du <b>drone {feu['drone']}</b>, "
+                f"{sc.nom(feu['site'])}.</div>", unsafe_allow_html=True)
     a, b, c = st.columns([1.4, 1, 1], vertical_alignment="bottom")
     vitesse = a.slider("Vent (m/s)", 0, 20, 10, key="vent")
     vers = b.selectbox("Le vent pousse le feu vers", list(VENTS), index=2, key="vers")
@@ -218,7 +237,7 @@ def indicateurs(plan, etat):
     a, b, c, d = st.columns(4)
     a.metric("Minute", etat["minute"], border=True)
     b.metric("Surface touchée (km²)", f"{etat['burnt_km2']:.2f}".replace(".", ","), border=True,
-             help="Surface brûlée ou en feu, dans la simulation")
+             help="Surface brûlée ou en feu dans la simulation")
     c.metric("Feu vu par les drones", f"{etat['fire_surface_seen_pct']:.0f} %", border=True)
     d.metric("Zone prioritaire", noms[etat["priorities"][0]["zone"]] if etat["priorities"] else "En attente",
              border=True)
@@ -240,8 +259,6 @@ def panneau(plan, etat):
             detail = f"Il faut {duree[p['route']]:.0f} min pour évacuer"
         st.markdown(f"<div class='zone'><div><b>{i}. {noms[p['zone']]}</b><br><span>{detail}</span></div>"
                     f"<strong style='background:{fond};color:{encre}'>{marge}</strong></div>", unsafe_allow_html=True)
-    st.caption("La couleur montre la marge : minutes avant que la route soit coupée (estimation prudente du réseau "
-               "MindSpore) moins minutes pour évacuer. L'opérateur valide chaque départ.")
 
 
 PAS_LECTURE, PAUSE_LECTURE = 2, 0.8          # minutes simulées par image, secondes entre deux images
@@ -282,7 +299,6 @@ def tableau_de_bord(site, donnees, cle):
         st_folium(carte.fond(site, s.fond == "Satellite"), height=600, use_container_width=True, returned_objects=[],
                   feature_group_to_add=carte.couche_simulation(site, plan, etat, s.routes),
                   key=f"carte_{site}_{s.fond}")
-        st.caption("Les routes sont fabriquées par le programme : elles ne suivent pas les vraies routes de la carte.")
     with droite:
         panneau(plan, etat)
     s.image_montree = True
@@ -312,15 +328,17 @@ def entete():
         faite = i < active and (i > 1 or s.get("feu") and s.get("source") == DIRECT)
         classe = "active" if i == active else "faite" if faite else ""
         rendu.append(f"<span class='{classe}'><i>{'✓' if faite else i}</i>{nom}</span>")
-    a, b, c = st.columns([1.5, 1.5, 1.3], vertical_alignment="center")
+    a, b, c, d = st.columns([1.3, 1.4, 1.2, .65], vertical_alignment="center")
     a.markdown(f"<div class='marque'>{LOGO}<div><b>FireSight</b><small>Voir le feu, prévoir sa route, évacuer à "
                "temps</small></div></div>", unsafe_allow_html=True)
     b.markdown(f"<div class='etapes'>{'<hr>'.join(rendu)}</div>", unsafe_allow_html=True)
     c.segmented_control("Page", [DETECTION, SIMULATION], key="page", required=True, label_visibility="collapsed")
+    d.segmented_control("Thème", list(THEMES), key="theme", required=True, label_visibility="collapsed")
 
 
 # ---------- Page ----------
 s.setdefault("page", DETECTION)
+s.setdefault("theme", "Clair" if config.get_option("theme.base") == "light" else "Sombre")
 s.setdefault("site", sc.ENREGISTRES[0])
 s.setdefault("drone", 0)
 s.setdefault("fond", "Satellite")
@@ -329,13 +347,20 @@ s.setdefault("routes", True)
 for cle in ("site", "drone", "source", "fond", "routes"):
     if cle in s:
         s[cle] = s[cle]
+appliquer_theme()
 entete()
 if s.page == DETECTION:
     s.lecture = False
     page_detection()
 else:
     page_simulation()
-st.caption("Simulation : relief et végétation réels ; drones, positions, feu et routes simulés. Décision validée par "
-           "l'opérateur.")
-st.caption("Équipe Vortex, Huawei ICT Competition 2026-2027. Code public : github.com/rihab-lam/huawei_ict. "
-           "Données : ESA WorldCover 2021 (CC BY 4.0), Copernicus DEM GLO-30, D-Fire, © OpenStreetMap, Esri.")
+with st.popover("À propos"):
+    st.markdown("""**Équipe Vortex**, Huawei ICT Competition 2026-2027.
+
+Le relief, la végétation et les bâtiments viennent de données réelles. Le feu, les drones, leurs positions et les routes
+sont simulés. C'est toujours une personne qui confirme le feu et valide l'évacuation.
+
+**Marge** : le temps avant que la route soit coupée, estimé par notre réseau MindSpore, moins le temps pour évacuer.
+
+Données : ESA WorldCover 2021 (CC BY 4.0), Copernicus DEM GLO-30, D-Fire, OpenStreetMap, Esri.
+[Code du projet](https://github.com/rihab-lam/huawei_ict/tree/firesight-app)""")

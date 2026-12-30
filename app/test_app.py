@@ -180,3 +180,22 @@ def test_lecture_avance_puis_s_arrete_a_la_fin(app):
     assert int(app.metric[0].value) <= 4 and bouton().label == "Pause"      # repart du début
     bouton().click().run()
     assert bouton().label == "Lecture"
+
+
+def test_choix_du_theme(app):
+    from streamlit import config
+    app.run()
+    assert app.session_state["theme"] == "Sombre"
+    for nom, fond in (("Clair", "#ffffff"), ("Sombre", "#0e1417")):
+        app.session_state["theme"] = nom
+        app.run()
+        assert not app.exception and config.get_option("theme.backgroundColor") == fond
+        assert any("--carte:" in m.value for m in app.markdown)
+
+
+def test_pas_de_petits_textes_gris_mais_a_propos_complet(app):
+    for page in ("1. Détection", "2. Simulation et évacuation"):
+        app.session_state["page"] = page
+        app.run()
+        assert not app.caption
+        assert any("sont simulés" in m.value and "ESA WorldCover" in m.value for m in app.markdown)

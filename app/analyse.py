@@ -53,5 +53,5 @@ def verdict(zones):
     elif meilleur["fumee"]:
         titre = "ALERTE : fumée signalée"
     else:
-        return "rien", "Rien de signalé", "Le modèle peut manquer un feu : regardez la photo vous-même."
-    return "alerte", titre, "Le modèle peut se tromper (nuages, soleil, lampes). Vérifiez la photo avant de confirmer."
+        return "rien", "Rien de signalé", "Regardez quand même la photo : un petit feu peut passer inaperçu."
+    return "alerte", titre, ""
