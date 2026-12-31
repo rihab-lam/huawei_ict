@@ -38,7 +38,7 @@ Tous les chiffres sont dans [chiffres.txt](chiffres.txt), créé par `scripts/ch
 | `detection/` | modèle YOLO11n, entraînement et mesures ([détails](detection/README.md)) |
 | `engine/`, `scripts/`, `results/` | feu, drones, modèle MindSpore et mesures ([détails](README-emberway.md)) |
 | `data/`, `demo_data/` | cartes des 32 lieux et trois scénarios enregistrés |
-| `livrables/` | guide Huawei Cloud, formulaire, plan des documents, script vidéo |
+| `livrables/` | guide d'installation sur Huawei Cloud |
 
 ## Limites
 

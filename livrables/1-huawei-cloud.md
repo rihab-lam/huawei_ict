@@ -1,6 +1,6 @@
 # Mettre FireSight sur Huawei Cloud
 
-**Décision de l'équipe : démo filmée sur le PC, sans serveur payant.** Ce guide reste là pour plus tard. Ces étapes n'ont pas encore été essayées sur un vrai compte. ECS, l'adresse IP et OBS peuvent être payants : vérifiez le prix ou vos crédits avant de valider.
+**État : préparé, pas encore déployé.** Ces étapes n'ont pas encore été essayées sur un vrai compte. ECS, l'adresse IP et OBS peuvent être payants.
 
 **Avant de commencer :** le dossier FireSight doit être sur GitHub, car le serveur le télécharge de là.
 
@@ -72,21 +72,6 @@ La réponse doit être `ok`. Ouvrez ensuite `http://ADRESSE_IP:7860` sur un tél
 - Le serveur répond « ok » mais pas le téléphone : vérifiez le groupe de sécurité.
 - Autre erreur : `sudo journalctl -u firesight -n 50`.
 
-## 6. Captures d'écran à prendre
+## 6. Arrêter le service
 
-Cachez les clés, l'adresse e-mail et le numéro de compte.
-
-- [ ] Page de l'ECS : nom, région, état « Running »
-- [ ] Groupe de sécurité avec le port 7860
-- [ ] Terminal : tests réussis, puis réponse `ok`
-- [ ] Bucket OBS avec les fichiers de démonstration
-- [ ] Bucket OBS : une photo arrivée dans `images/` depuis l'app
-- [ ] Navigateur avec l'adresse IP visible : page Détection
-- [ ] Navigateur avec l'adresse IP visible : page Simulation
-- [ ] Photo du téléphone qui affiche l'app
-
-## 7. Secours
-
-Filmez d'abord la démo sur votre PC avec `3-script-video.md`. Si le cloud ne marche pas à temps, envoyez cette vidéo et n'écrivez pas que l'app est hébergée sur Huawei Cloud.
-
-Après le concours, supprimez l'ECS, son adresse IP et la clé d'accès pour ne plus payer.
+Quand le serveur n'est plus utile, supprimez l'ECS, son adresse IP et la clé d'accès pour ne plus payer.
