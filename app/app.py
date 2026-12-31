@@ -354,7 +354,7 @@ if s.page == DETECTION:
 else:
     page_simulation()
 with st.popover("À propos"):
-    st.markdown("""**Équipe Vortex**, Huawei ICT Competition 2026-2027.
+    st.markdown("""**Équipe Kalyx**, Huawei ICT Competition 2026-2027.
 
 Le relief, la végétation et les bâtiments viennent de données réelles. Le feu, les drones, leurs positions et les routes
 sont simulés. C'est toujours une personne qui confirme le feu et valide l'évacuation.

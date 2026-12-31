@@ -1,6 +1,6 @@
 # FireSight
 
-Application web d'aide à la décision contre les feux de forêt. Équipe Vortex, Huawei ICT Competition 2026-2027, piste Innovation. Encadrant : Pr Brahim Ait Skourt.
+Application web d'aide à la décision contre les feux de forêt. Équipe Kalyx, Huawei ICT Competition 2026-2027, piste Innovation. Encadrant : Pr Brahim Ait Skourt.
 
 1. Un drone simulé envoie une photo. Un modèle YOLO11n y cherche de la fumée et des flammes.
 2. Une personne confirme le départ de feu.

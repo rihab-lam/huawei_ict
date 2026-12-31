@@ -17,7 +17,7 @@ Tous les chiffres viennent de `chiffres.txt`. Les documents doivent être en ang
 
 | N° | Titre | Visuel |
 |---|---|---|
-| 1 | FireSight, team Vortex | capture satellite |
+| 1 | FireSight, team Kalyx | capture satellite |
 | 2 | The closest village is not always the most urgent | carte minute 60 |
 | 3 | From a photo to an evacuation order | schéma |
 | 4 | 169 of 225 fire photos are signalled | exemples de détection |

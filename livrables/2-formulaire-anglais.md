@@ -5,7 +5,7 @@ Text between [brackets] must be completed or deleted. The team chose a local dem
 ## Team Information
 
 - University Name: [to complete]
-- Team Name: Vortex
+- Team Name: Kalyx
 - Instructor: Pr Brahim Ait Skourt
 - Students: [3 names]
 - Team Leader Tel / Email: [to complete]
